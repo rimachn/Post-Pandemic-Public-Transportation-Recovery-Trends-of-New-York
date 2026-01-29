@@ -1,0 +1,35 @@
+table 'Measure Table'
+	lineageTag: 50af5fb7-45ff-45b5-8f39-f1fcc5336e2f
+
+	measure 'Total Estimated Rides' = SUM('Daily Ridership'[Total Estimated Ridership])
+		formatString: #,0
+		lineageTag: ba7664bd-f119-43a4-a679-eaec2e1853d6
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Total Pre-Pandemic Ridership' = sum('Daily Ridership'[Comparable Pre-Pandemic Day])
+		formatString: #,0
+		lineageTag: c4788fa1-f535-42e3-b334-8649485209a6
+
+	measure '% Comparable to Pre-Pandemic' = ```
+			([Total Estimated Rides]/[Total Pre-Pandemic Ridership]) 
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: 3600a2c2-cc0c-4a61-b023-c5bbfe4164da
+
+	partition 'Measure Table' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

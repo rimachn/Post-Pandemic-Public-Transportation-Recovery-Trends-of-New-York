@@ -1,0 +1,73 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 81.25,
+            "y": 13.944444444444457
+          },
+          "nodeIndex": "Calendar",
+          "nodeLineageTag": "dd9a7d78-bc06-4299-a415-f6115af6eec0",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 508.25,
+            "y": 7.9444444444444571
+          },
+          "nodeIndex": "Transportation Mode Details",
+          "nodeLineageTag": "d536465a-5a46-4b67-9dec-1a1ec498b28c",
+          "size": {
+            "height": 250,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 325.44441392686633,
+            "y": 317.44444444444446
+          },
+          "nodeIndex": "Daily Ridership",
+          "nodeLineageTag": "d30c88f8-d454-449a-8a52-8009bd321545",
+          "size": {
+            "height": 223,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1465.7777777777776,
+            "y": 367
+          },
+          "nodeIndex": "Measure Table",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 1
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 80,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

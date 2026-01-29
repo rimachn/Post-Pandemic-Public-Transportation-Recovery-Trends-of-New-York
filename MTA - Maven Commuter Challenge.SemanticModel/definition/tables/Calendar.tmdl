@@ -1,0 +1,131 @@
+table Calendar
+	lineageTag: dd9a7d78-bc06-4299-a415-f6115af6eec0
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 6c787a7d-64c0-4530-a9c4-d2d1f55284b5
+		summarizeBy: none
+		sourceColumn: Date
+		sortByColumn: Month
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 8cf58bfd-5ba7-48bd-8b88-9380965d51a6
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Start of Month'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: adfe25a4-0de9-4225-aa40-2ef75d377f2a
+		summarizeBy: none
+		sourceColumn: Start of Month
+		sortByColumn: 'Month Name'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: dc254728-9082-45fa-9c81-315a256ca7b9
+		summarizeBy: none
+		sourceColumn: Month Name
+		sortByColumn: Month
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Name'
+		dataType: string
+		lineageTag: 20ffa15e-b7d8-4209-af0b-7782ab44a6ec
+		summarizeBy: none
+		sourceColumn: Day Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of week'
+		dataType: string
+		lineageTag: 0ab389ff-bfeb-4635-a126-280b7de8bad6
+		summarizeBy: none
+		sourceColumn: Day of week
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: b1bee710-50fe-4578-aa5a-b12a0009d3b8
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: dd8ae5fc-1562-4b7a-bc49-8ff3dbea8fe6
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Year Hierarchy'
+		lineageTag: b410c927-a74d-4cd0-b157-fcfa1e7cd2d6
+
+		level Year
+			lineageTag: 38e40dd8-7881-4535-88a9-f6e629ffb3c3
+			column: Year
+
+		level 'Month Name'
+			lineageTag: 8d2b6f48-2143-458b-a81a-e3f310eaa4b0
+			column: 'Month Name'
+
+		level Month
+			lineageTag: f507f46a-54e6-4666-b25c-ec71b3e86b93
+			column: Month
+
+		level Date
+			lineageTag: f8923192-9c30-404c-9ab6-e0ec35af66e0
+			column: Date
+
+	partition Calendar = m
+		mode: import
+		queryGroup: Dim
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\rimac\OneDrive\Desktop\Power BI\3. Maven Commuter Challange 11-6-2024\Final\MTA+Daily+Ridership\MTA_Daily_Ridership.csv"),[Delimiter=",", Columns=15, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Date", type date}, {"Subways: Total Estimated Ridership", Int64.Type}, {"Subways: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Buses: Total Estimated Ridership", Int64.Type}, {"Buses: % of Comparable Pre-Pandemic Day", Int64.Type}, {"LIRR: Total Estimated Ridership", Int64.Type}, {"LIRR: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Metro-North: Total Estimated Ridership", Int64.Type}, {"Metro-North: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Access-A-Ride: Total Scheduled Trips", Int64.Type}, {"Access-A-Ride: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Bridges and Tunnels: Total Traffic", Int64.Type}, {"Bridges and Tunnels: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Staten Island Railway: Total Estimated Ridership", Int64.Type}, {"Staten Island Railway: % of Comparable Pre-Pandemic Day", Int64.Type}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Date"}),
+				    #"Inserted Year" = Table.AddColumn(#"Removed Other Columns", "Year", each Date.Year([Date]), Int64.Type),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Inserted Year",{{"Year", Int64.Type}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type1", each true),
+				    #"Inserted Start of Month" = Table.AddColumn(#"Filtered Rows", "Start of Month", each Date.StartOfMonth([Date]), type date),
+				    #"Inserted Month Name" = Table.AddColumn(#"Inserted Start of Month", "Month Name", each Date.MonthName([Date]), type text),
+				    #"Inserted Day Name" = Table.AddColumn(#"Inserted Month Name", "Day Name", each Date.DayOfWeekName([Date]), type text),
+				    #"Added Conditional Column Day of Week" = Table.AddColumn(#"Inserted Day Name", "Day of week", each if [Day Name] = "Sunday" then "Weekend" else if [Day Name] = "Saturday" then "Weekend" else "Weekday"),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Added Conditional Column Day of Week",{{"Day of week", type text}}),
+				    #"Inserted Quarter" = Table.AddColumn(#"Changed Type2", "Quarter", each Date.QuarterOfYear([Date]), Int64.Type),
+				    #"Inserted Month" = Table.AddColumn(#"Inserted Quarter", "Month", each Date.Month([Date]), Int64.Type)
+				in
+				    #"Inserted Month"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

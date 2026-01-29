@@ -1,0 +1,60 @@
+table 'Transportation Mode Details'
+	lineageTag: d536465a-5a46-4b67-9dec-1a1ec498b28c
+
+	column 'Transportation ID'
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 0c9350a4-ee65-4d1c-ae92-971781e566fd
+		summarizeBy: none
+		sourceColumn: Transportation ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Service
+		dataType: string
+		lineageTag: 5bef5169-bedd-4a05-9a9e-4e3c82bf3b7c
+		summarizeBy: none
+		sourceColumn: Service
+
+		annotation SummarizationSetBy = Automatic
+
+	column ' Operator                  '
+		dataType: string
+		lineageTag: 7f997b13-729c-41b1-94c6-46a70773925f
+		summarizeBy: none
+		sourceColumn: " Operator                  "
+
+		annotation SummarizationSetBy = Automatic
+
+	column ' Description                                                                                               '
+		dataType: string
+		lineageTag: d3a36067-3d88-4a94-b94a-b579274b8b0c
+		summarizeBy: none
+		sourceColumn: " Description                                                                                               "
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ridership Type'
+		dataType: string
+		lineageTag: 7578352f-d58a-4eb0-98fc-85dfbdd3b01d
+		summarizeBy: none
+		sourceColumn: Ridership Type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Transportation Mode Details' = m
+		mode: import
+		queryGroup: Dim
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("lVPLbtswEPyVhU4OYAWokzZnx7kYiJ1C0SUwfKBE1iJCcwU+6urvu6uHIb/QxhcZw92dHc5ws0m+JdPkPRYH0dAfWKsDfKD7hIUODeROWK8DTNYfi/wOgCu6WrAqHLhOlA69P+27p7pMS+V8petkO90kM0Keo/8ng7ASVvkcqBYWuK+FbWBCwPPijnsZ9sr91qXyoC0IY4AaoUCHcVf5KYGliVLbHag/tVO0WUE9dBqUv4cv/S5EPBDyijR66Q0vmgltIEMhYfK6zLJ2w+vno5Ed2ouAEq1VZeB9WUfA8YDLa3wkZKWCw3SNLlTtLEcEPPcafpv4l8P9QGm5RzkLPhbRFf6S9ztnJIig7Fgbx2DyvuyEnx/XWh7NfauVE63IeQwVOjKe+/K3eef4f6TuZHm0p3RTwCPD7BEqjM6DpI7mi5bftP4HIT8FUQyrzUuKoE/nKde1F8Cxva6jFfCC6NKAqaQvDGOObhCmjN7pwlAmog+4J3I4aPJSai8KbXTQlPn+tZ3n/lwm21VWSkaj2IVexBM/QqfljgfRteeRwmf8sPyVo1F6VsIKPg1oTFezF9qSB8L2Ap6gGE2YQehnGG0/h4APC7clhWqQUn7DgJyI6H0Yw+8DbbLd/gU=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Transportation ID" = _t, Service = _t, #" Operator                  " = _t, #" Description                                                                                               " = _t, #"Ridership Type" = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Transportation ID", Int64.Type}, {"Service", type text}, {" Operator                  ", type text}, {" Description                                                                                               ", type text}, {"Ridership Type", type text}}),
+				    #"Cleaned Text" = Table.TransformColumns(#"Changed Type",{{"Service", Text.Clean, type text}, {" Operator                  ", Text.Clean, type text}, {" Description                                                                                               ", Text.Clean, type text}, {"Ridership Type", Text.Clean, type text}})
+				in
+				    #"Cleaned Text"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

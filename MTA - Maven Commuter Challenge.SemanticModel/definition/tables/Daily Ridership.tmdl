@@ -1,0 +1,81 @@
+table 'Daily Ridership'
+	lineageTag: d30c88f8-d454-449a-8a52-8009bd321545
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: cc12f4fe-1112-4759-913f-323cb58d9a54
+		summarizeBy: none
+		sourceColumn: Date
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Transportation Mode ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a9ba525c-bffd-4b70-ab78-57b18f62d8bd
+		summarizeBy: none
+		sourceColumn: Transportation Mode ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Estimated Ridership'
+		dataType: int64
+		formatString: #,0.00
+		lineageTag: c276ccc1-39b3-4e73-b14e-2ca95c390645
+		summarizeBy: none
+		sourceColumn: Total Estimated Ridership
+
+		annotation SummarizationSetBy = User
+
+	column '% of Comparable Pre-Pandemic Day'
+		dataType: int64
+		formatString: 0
+		lineageTag: 25710fd7-6bef-4f9e-9092-55b5f34e4f6c
+		summarizeBy: sum
+		sourceColumn: % of Comparable Pre-Pandemic Day
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Comparable Pre-Pandemic Day'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b5308ba1-e2e9-44e7-a549-72d6ba44a5f9
+		summarizeBy: none
+		sourceColumn: Comparable Pre-Pandemic Day
+
+		annotation SummarizationSetBy = User
+
+	partition 'Daily Ridership' = m
+		mode: import
+		queryGroup: Fact
+		source = ```
+				let
+				    Source = Table.NestedJoin(#"Post-Pandemic Daily_Ridership", {"Date", "Transportation Mode ID"}, #"Pre-Pandemic Daily_Ridership", {"Date", "Transportation Mode ID"}, "Pre-Pandemic Daily_Ridership", JoinKind.LeftOuter),
+				    #"Sorted Rows" = Table.Sort(Source,{{"Date", Order.Ascending}}),
+				    #"Expanded Pre-Pandemic Daily_Ridership" = Table.ExpandTableColumn(#"Sorted Rows", "Pre-Pandemic Daily_Ridership", {"% of Comparable Pre-Pandemic Day"}, {"Pre-Pandemic Daily_Ridership.% of Comparable Pre-Pandemic Day"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded Pre-Pandemic Daily_Ridership",{{"Pre-Pandemic Daily_Ridership.% of Comparable Pre-Pandemic Day", "% of Comparable Pre-Pandemic Day"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "Comparable Pre-Pandemic Day", each if [#"% of Comparable Pre-Pandemic Day"] = 0 
+				then 0
+				else 
+				([Total Estimated Ridership] * 100 ) /
+				[#"% of Comparable Pre-Pandemic Day"]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Comparable Pre-Pandemic Day", type number}})
+				in
+				    #"Changed Type"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,8 @@
+relationship b626e56c-20fe-27f2-84e7-0c7ccfff53da
+	fromColumn: 'Daily Ridership'.'Transportation Mode ID'
+	toColumn: 'Transportation Mode Details'.'Transportation ID'
+
+relationship de9efea8-af2d-adfb-6fa4-7ad63dcc40a2
+	fromColumn: 'Daily Ridership'.Date
+	toColumn: Calendar.Date
+

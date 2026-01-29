@@ -1,0 +1,16 @@
+{
+  "name": "Colorblind Safe",
+  "dataColors": [
+    "#074650",
+    "#009292",
+    "#B34040",
+    "#feb5da",
+    "#480091",
+    "#b66dff",
+    "#b5dafe",
+    "#6db6ff"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#070f25",
+  "tableAccent": "#0F1934"
+}

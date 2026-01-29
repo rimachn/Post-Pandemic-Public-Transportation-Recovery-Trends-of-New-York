@@ -1,0 +1,56 @@
+expression 'Post-Pandemic Daily_Ridership' =
+		let
+		    Source = Csv.Document(File.Contents("C:\Users\rimac\OneDrive\Desktop\Power BI\3. Maven Commuter Challange 11-6-2024\Final\MTA+Daily+Ridership\MTA_Daily_Ridership.csv"),[Delimiter=",", Columns=15, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Date", type date}, {"Subways: Total Estimated Ridership", Int64.Type}, {"Subways: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Buses: Total Estimated Ridership", Int64.Type}, {"Buses: % of Comparable Pre-Pandemic Day", Int64.Type}, {"LIRR: Total Estimated Ridership", Int64.Type}, {"LIRR: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Metro-North: Total Estimated Ridership", Int64.Type}, {"Metro-North: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Access-A-Ride: Total Scheduled Trips", Int64.Type}, {"Access-A-Ride: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Bridges and Tunnels: Total Traffic", Int64.Type}, {"Bridges and Tunnels: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Staten Island Railway: Total Estimated Ridership", Int64.Type}, {"Staten Island Railway: % of Comparable Pre-Pandemic Day", Int64.Type}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Date", "Subways: Total Estimated Ridership", "Buses: Total Estimated Ridership", "LIRR: Total Estimated Ridership", "Metro-North: Total Estimated Ridership", "Access-A-Ride: Total Scheduled Trips", "Bridges and Tunnels: Total Traffic", "Staten Island Railway: Total Estimated Ridership"}),
+		    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Removed Other Columns", {"Date"}, "Attribute", "Value"),
+		    #"Replaced Value" = Table.ReplaceValue(#"Unpivoted Other Columns","Subways: Total Estimated Ridership","Subway",Replacer.ReplaceText,{"Attribute"}),
+		    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","Buses: Total Estimated Ridership","Bus",Replacer.ReplaceText,{"Attribute"}),
+		    #"Replaced Value2" = Table.ReplaceValue(#"Replaced Value1","LIRR: Total Estimated Ridership","Long Island Rail Road (LIRR)",Replacer.ReplaceText,{"Attribute"}),
+		    #"Replaced Value3" = Table.ReplaceValue(#"Replaced Value2","Metro-North: Total Estimated Ridership","Metro-North Railroad",Replacer.ReplaceText,{"Attribute"}),
+		    #"Replaced Value4" = Table.ReplaceValue(#"Replaced Value3","Staten Island Railway: Total Estimated Ridership","Staten Island Railway (SIR)",Replacer.ReplaceText,{"Attribute"}),
+		    #"Replaced Value5" = Table.ReplaceValue(#"Replaced Value4","Access-A-Ride: Total Scheduled Trips","Paratransit (Access-A-Ride)",Replacer.ReplaceText,{"Attribute"}),
+		    #"Replaced Value6" = Table.ReplaceValue(#"Replaced Value5","Bridges and Tunnels: Total Traffic","Bridges and Tunnels",Replacer.ReplaceText,{"Attribute"}),
+		    #"Merged Queries" = Table.NestedJoin(#"Replaced Value6", {"Attribute"}, #"Transportation Mode Details", {"Service"}, "Transportation Mode Details", JoinKind.LeftOuter),
+		    #"Expanded Transportation Mode Details" = Table.ExpandTableColumn(#"Merged Queries", "Transportation Mode Details", {"Transportation ID"}, {"Transportation Mode Details.Transportation ID"}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Expanded Transportation Mode Details",{"Attribute"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Date", "Transportation Mode Details.Transportation ID", "Value"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Reordered Columns",{{"Transportation Mode Details.Transportation ID", "Transportation Mode ID"}, {"Value", "Total Estimated Ridership"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: 863d5101-fc12-43c5-a5f5-42799be835f6
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Pre-Pandemic Daily_Ridership' =
+		let
+		    Source = Csv.Document(File.Contents("C:\Users\rimac\OneDrive\Desktop\Power BI\3. Maven Commuter Challange 11-6-2024\Final\MTA+Daily+Ridership\MTA_Daily_Ridership.csv"),[Delimiter=",", Columns=15, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Date", type date}, {"Subways: Total Estimated Ridership", Int64.Type}, {"Subways: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Buses: Total Estimated Ridership", Int64.Type}, {"Buses: % of Comparable Pre-Pandemic Day", Int64.Type}, {"LIRR: Total Estimated Ridership", Int64.Type}, {"LIRR: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Metro-North: Total Estimated Ridership", Int64.Type}, {"Metro-North: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Access-A-Ride: Total Scheduled Trips", Int64.Type}, {"Access-A-Ride: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Bridges and Tunnels: Total Traffic", Int64.Type}, {"Bridges and Tunnels: % of Comparable Pre-Pandemic Day", Int64.Type}, {"Staten Island Railway: Total Estimated Ridership", Int64.Type}, {"Staten Island Railway: % of Comparable Pre-Pandemic Day", Int64.Type}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Date", "Subways: % of Comparable Pre-Pandemic Day", "Buses: % of Comparable Pre-Pandemic Day", "LIRR: % of Comparable Pre-Pandemic Day", "Metro-North: % of Comparable Pre-Pandemic Day", "Access-A-Ride: % of Comparable Pre-Pandemic Day", "Bridges and Tunnels: % of Comparable Pre-Pandemic Day", "Staten Island Railway: % of Comparable Pre-Pandemic Day"}),
+		    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Removed Other Columns", {"Date"}, "Attribute", "Value"),
+		    #"Replaced Value" = Table.ReplaceValue(#"Unpivoted Other Columns","Subways: % of Comparable Pre-Pandemic Day","Subway",Replacer.ReplaceText,{"Attribute"}),
+		    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","Buses: % of Comparable Pre-Pandemic Day","Bus",Replacer.ReplaceText,{"Attribute"}),
+		    #"Replaced Value2" = Table.ReplaceValue(#"Replaced Value1","LIRR: % of Comparable Pre-Pandemic Day","Long Island Rail Road (LIRR)",Replacer.ReplaceText,{"Attribute"}),
+		    #"Replaced Value3" = Table.ReplaceValue(#"Replaced Value2","Metro-North: % of Comparable Pre-Pandemic Day","Metro-North Railroad",Replacer.ReplaceText,{"Attribute"}),
+		    #"Replaced Value4" = Table.ReplaceValue(#"Replaced Value3","Staten Island Railway: % of Comparable Pre-Pandemic Day","Staten Island Railway (SIR)",Replacer.ReplaceText,{"Attribute"}),
+		    #"Replaced Value5" = Table.ReplaceValue(#"Replaced Value4","Access-A-Ride: % of Comparable Pre-Pandemic Day","Paratransit (Access-A-Ride)",Replacer.ReplaceText,{"Attribute"}),
+		    #"Replaced Value6" = Table.ReplaceValue(#"Replaced Value5","Bridges and Tunnels: % of Comparable Pre-Pandemic Day","Bridges and Tunnels",Replacer.ReplaceText,{"Attribute"}),
+		    #"Merged Queries" = Table.NestedJoin(#"Replaced Value6", {"Attribute"}, #"Transportation Mode Details", {"Service"}, "Transportation Mode Details", JoinKind.LeftOuter),
+		    #"Expanded Transportation Mode Details" = Table.ExpandTableColumn(#"Merged Queries", "Transportation Mode Details", {"Transportation ID"}, {"Transportation Mode Details.Transportation ID"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Expanded Transportation Mode Details",{"Date", "Transportation Mode Details.Transportation ID", "Attribute", "Value"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Reordered Columns",{{"Transportation Mode Details.Transportation ID", "Transportation Mode ID"}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{"Attribute"}),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Removed Columns",{{"Value", "% of Comparable Pre-Pandemic Day"}}),
+		    #"Sorted Rows" = Table.Sort(#"Renamed Columns1",{{"Date", Order.Ascending}})
+		in
+		    #"Sorted Rows"
+	lineageTag: 15e8b726-ea0f-4265-ac9a-4a6ff96f68d6
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
